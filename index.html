@@ -11,6 +11,8 @@
 html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 -apple-system,system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
 header{position:sticky;top:0;z-index:9;padding:10px 12px 8px;background:rgba(19,23,34,.96);border-bottom:1px solid var(--line)}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.actions{display:flex;gap:8px}
+#thm{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px}
 h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.4px}
 #rf{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px}
 .meta{display:flex;gap:8px;color:var(--dim);font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden}
@@ -49,11 +51,29 @@ canvas{display:block;width:100%;height:44vh;min-height:230px}
 .rot .up{color:#f23645}.rot .dn{color:#089981}
 footer{color:#5c6474;font-size:11px;padding:0 12px 18px;display:flex;justify-content:space-between;gap:8px}
 .msg{color:var(--dim);font-size:12px;padding:14px 12px}
+
+/* ---------- 浅色主题（TradingView light） ---------- */
+html[data-theme="light"]{--bg:#ffffff;--panel:#f0f3fa;--line:#e0e3eb;--txt:#131722;--dim:#787b86}
+html[data-theme="light"] body{background:#fff;color:#131722}
+html[data-theme="light"] header{background:rgba(255,255,255,.97)}
+html[data-theme="light"] .seg button.on{background:#e0e3eb;color:#131722}
+html[data-theme="light"] .chip{color:#5d606b;background:#fff}
+html[data-theme="light"] .chip.on{color:#131722;background:#e8f0ff;border-color:#2962ff}
+html[data-theme="light"] .row{border-color:#e8ebf0}
+html[data-theme="light"] .row.on{background:#f0f3fa;border-color:#2962ff}
+html[data-theme="light"] .row .bar{background:#e0e3eb}
+html[data-theme="light"] #q{background:#f0f3fa}
+html[data-theme="light"] .rot{background:#fff8e6;border-color:#f0dcae}
+html[data-theme="light"] .rot-head{color:#b8860b}
+html[data-theme="light"] .rot-row{color:#5d4a1f;border-top-color:#f0e2bd}
+html[data-theme="light"] .rot-empty{color:#8a7a54}
+html[data-theme="light"] .tip{background:rgba(255,255,255,.98)}
+html[data-theme="light"] footer{color:#9aa0aa}
 </style>
 </head>
 <body>
 <header>
-  <div class="hd"><h1>板块资金流向</h1><button id="rf">刷新</button></div>
+  <div class="hd"><h1>板块资金流向</h1><div class="actions"><button id="thm">浅色</button><button id="rf">刷新</button></div></div>
   <div class="meta"><span id="stamp">加载中…</span><span id="src">· 东方财富</span></div>
   <div class="segs">
     <div class="seg" id="mseg"><button data-v="main" class="on">主力</button><button data-v="big">大单</button><button data-v="huge">超大单</button></div>
@@ -75,10 +95,25 @@ const $ = (s) => document.querySelector(s);
 const EP = 'https://push2.eastmoney.com/api/qt/';
 const HP = 'https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get';
 const UT = 'b2884a393a59ad64002292a3e90d46a5';
-const PAL = ['#f23645','#ff9f43','#ffd93d','#7bed9f','#089981','#22d3ee','#4dabf7','#7c8cff','#b197fc','#e599f7','#ff87c3','#ffa8a8','#63e6be','#74c0fc','#a5d8ff','#fcc2d7','#ffe066','#96f2d7','#8ce99a','#d0bfff'];
+const PAL = ['#2962ff','#f23645','#089981','#ff9800','#9c27b0','#00acc1','#e91e63','#689f38','#ff5722','#3f51b5','#00897b','#c0ca33','#795548','#546e7a','#ffb300','#673ab7','#00bcd4','#ec407a','#7cb342','#5c6bc0'];
 const S = { metric:'main', period:1, sel:new Set(), boards:[], cands:[], series:new Map(), inflight:new Map(), reqs:0, bench:/[?&]bench/.test(location.search), snap:null, drawn:[], t0:performance.now(), lastDraw:0 };
 const B = window.__bench = { ready:0, acts:{}, reqs:0 };
 const FMT = new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2});
+const THM = {
+  dark:  { grid:'rgba(42,46,57,.9)',  zero:'rgba(120,123,134,.55)' },
+  light: { grid:'#e0e3eb',            zero:'#c3c6cf' },
+};
+let CS = THM.dark;
+function applyTheme(name) {
+  document.documentElement.dataset.theme = name;
+  CS = THM[name] || THM.dark;
+  const btn = document.querySelector('#thm');
+  if (btn) btn.textContent = name === 'light' ? '深色' : '浅色';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', name === 'light' ? '#ffffff' : '#131722');
+  try { localStorage.setItem('sf-theme', name); } catch (e) {}
+  if (S.drawn && S.drawn.length) draw();
+}
 
 /* ---------- 数据层：JSONP，无第三方库，无 CORS 依赖 ---------- */
 function jsonp(url, timeout=8000) {
@@ -194,13 +229,13 @@ function draw() {
   ctx.font = '10px system-ui'; ctx.textBaseline = 'middle';
   for (let k = 0; k <= 4; k++) {
     const v = lo + (hi - lo) * k / 4, y = Y(v);
-    ctx.strokeStyle = 'rgba(42,46,57,.9)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = CS.grid; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(box.L, y + .5); ctx.lineTo(box.L + box.W, y + .5); ctx.stroke();
     ctx.fillStyle = '#787b86'; ctx.textAlign = 'right';
     ctx.fillText((Math.abs(v) >= 10 ? v.toFixed(0) : v.toFixed(1)) + '亿', box.L - 6, y);
   }
   const y0 = Y(0);
-  ctx.strokeStyle = 'rgba(120,123,134,.55)'; ctx.beginPath(); ctx.moveTo(box.L, y0); ctx.lineTo(box.L + box.W, y0); ctx.stroke();
+  ctx.strokeStyle = CS.zero; ctx.beginPath(); ctx.moveTo(box.L, y0); ctx.lineTo(box.L + box.W, y0); ctx.stroke();
 
   // X 轴
   ctx.textAlign = 'center'; ctx.fillStyle = '#787b86';
@@ -435,6 +470,10 @@ async function boot(refresh) {
     } catch (e) { $('#list').innerHTML = '<div class="msg">数据加载失败，请点刷新重试</div>'; }
   }
 }
+try { applyTheme(localStorage.getItem('sf-theme') || 'dark'); } catch (e) { applyTheme('dark'); }
+document.querySelector('#thm').addEventListener('click', () => {
+  act('theme', () => applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
+});
 size();
 boot(false);
 </script>
