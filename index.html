@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0f16">
+<meta name="theme-color" content="#131722">
 <title>板块资金流向</title>
 <style>
-:root{--bg:#0b0f16;--panel:#121a27;--line:#1e2a3c;--txt:#e7eefb;--dim:#8595ae;--up:#ff5b5b;--dn:#2ad39a}
+:root{--bg:#131722;--panel:#1e222d;--line:#2a2e39;--txt:#d1d4dc;--dim:#787b86;--up:#f23645;--dn:#089981}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 -apple-system,system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
-header{position:sticky;top:0;z-index:9;padding:10px 12px 8px;background:rgba(11,15,22,.94);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:9;padding:10px 12px 8px;background:rgba(19,23,34,.96);border-bottom:1px solid var(--line)}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
 h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.4px}
 #rf{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px}
@@ -17,15 +17,15 @@ h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.4px}
 .segs{display:flex;gap:8px;margin-top:8px}
 .seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:2px;flex:1}
 .seg button{flex:1;background:none;border:0;color:var(--dim);font-size:12px;padding:5px 2px;border-radius:7px}
-.seg button.on{background:#1c2b42;color:#fff;font-weight:600}
+.seg button.on{background:#2a2e39;color:#fff;font-weight:600}
 .chartbox{position:relative;padding:8px 6px 0}
 canvas{display:block;width:100%;height:44vh;min-height:230px}
-.tip{position:absolute;pointer-events:none;background:rgba(9,14,22,.95);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:11px;line-height:1.6;display:none;max-width:60%;white-space:nowrap;z-index:8}
+.tip{position:absolute;pointer-events:none;background:rgba(30,34,45,.97);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:11px;line-height:1.6;display:none;max-width:60%;white-space:nowrap;z-index:8}
 .tip i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;display:flex;align-items:center;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:999px;color:var(--dim);font-size:12px;padding:5px 10px}
-.chip.on{color:#fff;border-color:#3a5170;background:#18273d}
+.chip.on{color:#fff;border-color:#2962ff;background:#1c2438}
 .chip i{width:7px;height:7px;border-radius:50%}
 .chip b{font-weight:600}
 .tools{display:flex;align-items:center;gap:8px;padding:2px 12px 8px}
@@ -33,21 +33,21 @@ canvas{display:block;width:100%;height:44vh;min-height:230px}
 #clr{color:var(--dim);font-size:12px;white-space:nowrap;padding:6px}
 .list{padding:0 10px 10px;display:flex;flex-direction:column;gap:6px}
 .row{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
-.row.on{border-color:#3a5a84;background:#16243a}
+.row.on{border-color:#2962ff;background:#1b2130}
 .row .nm{width:6.4em;flex:0 0 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .pct{width:4.2em;text-align:right;font-size:12px;color:var(--dim)}
-.row .bar{flex:1;height:6px;background:#0e1622;border-radius:3px;overflow:hidden}
+.row .bar{flex:1;height:6px;background:#131722;border-radius:3px;overflow:hidden}
 .row .bar i{display:block;height:100%;border-radius:3px}
 .row .val{width:5.6em;text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
-.rot{margin:2px 10px 0;border:1px solid #3d3220;background:linear-gradient(180deg,#1a1710,#141109);border-radius:10px;padding:8px 10px;font-size:12px}
+.rot{margin:2px 10px 0;border:1px solid #2a2e39;background:#1e222d;border-radius:10px;padding:8px 10px;font-size:12px}
 .rot-head{display:flex;align-items:center;gap:6px;color:#f0b64a;font-weight:600;font-size:12px;margin-bottom:4px}
-.rot-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px dashed #2b2416;color:#d7c9a8}
+.rot-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px dashed #2a2e39;color:#c9ced9}
 .rot-row:first-of-type{border-top:0}
 .rot-row .flow{color:#8b9bb4;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rot-row b{font-variant-numeric:tabular-nums}
-.rot-empty{color:#7c6f55;padding:2px 0}
-.rot .up{color:#ff5b5b}.rot .dn{color:#2ad39a}
-footer{color:#5c6b83;font-size:11px;padding:0 12px 18px;display:flex;justify-content:space-between;gap:8px}
+.rot-empty{color:#787b86;padding:2px 0}
+.rot .up{color:#f23645}.rot .dn{color:#089981}
+footer{color:#5c6474;font-size:11px;padding:0 12px 18px;display:flex;justify-content:space-between;gap:8px}
 .msg{color:var(--dim);font-size:12px;padding:14px 12px}
 </style>
 </head>
@@ -75,7 +75,7 @@ const $ = (s) => document.querySelector(s);
 const EP = 'https://push2.eastmoney.com/api/qt/';
 const HP = 'https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get';
 const UT = 'b2884a393a59ad64002292a3e90d46a5';
-const PAL = ['#ff5b5b','#ff9f43','#ffd93d','#7bed9f','#2ad39a','#22d3ee','#4dabf7','#7c8cff','#b197fc','#e599f7','#ff87c3','#ffa8a8','#63e6be','#74c0fc','#a5d8ff','#fcc2d7','#ffe066','#96f2d7','#8ce99a','#d0bfff'];
+const PAL = ['#f23645','#ff9f43','#ffd93d','#7bed9f','#089981','#22d3ee','#4dabf7','#7c8cff','#b197fc','#e599f7','#ff87c3','#ffa8a8','#63e6be','#74c0fc','#a5d8ff','#fcc2d7','#ffe066','#96f2d7','#8ce99a','#d0bfff'];
 const S = { metric:'main', period:1, sel:new Set(), boards:[], cands:[], series:new Map(), inflight:new Map(), reqs:0, bench:/[?&]bench/.test(location.search), snap:null, drawn:[], t0:performance.now(), lastDraw:0 };
 const B = window.__bench = { ready:0, acts:{}, reqs:0 };
 const FMT = new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2});
@@ -194,16 +194,16 @@ function draw() {
   ctx.font = '10px system-ui'; ctx.textBaseline = 'middle';
   for (let k = 0; k <= 4; k++) {
     const v = lo + (hi - lo) * k / 4, y = Y(v);
-    ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(42,46,57,.9)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(box.L, y + .5); ctx.lineTo(box.L + box.W, y + .5); ctx.stroke();
-    ctx.fillStyle = '#7385a0'; ctx.textAlign = 'right';
+    ctx.fillStyle = '#787b86'; ctx.textAlign = 'right';
     ctx.fillText((Math.abs(v) >= 10 ? v.toFixed(0) : v.toFixed(1)) + '亿', box.L - 6, y);
   }
   const y0 = Y(0);
-  ctx.strokeStyle = 'rgba(160,190,230,.30)'; ctx.beginPath(); ctx.moveTo(box.L, y0); ctx.lineTo(box.L + box.W, y0); ctx.stroke();
+  ctx.strokeStyle = 'rgba(120,123,134,.55)'; ctx.beginPath(); ctx.moveTo(box.L, y0); ctx.lineTo(box.L + box.W, y0); ctx.stroke();
 
   // X 轴
-  ctx.textAlign = 'center'; ctx.fillStyle = '#6d7f9a';
+  ctx.textAlign = 'center'; ctx.fillStyle = '#787b86';
   for (const [i, lb] of ticksX(list[0].d.t, n)) ctx.fillText(lb, X(i, n), box.T + box.H + 11);
 
   // 曲线
